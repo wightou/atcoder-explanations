@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC486 D - Monsters</title>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-title" href="../index.html">競技プログラミング 知識集積所</a>
+  </div>
+</header>
+
+<main class="page-layout">
+  <article class="markdown-body">
+    <div class="explanation-heading">
+      <h1>ABC486 D - Monsters</h1>
+      <p class="explanation-title-ja">モンスター</p>
+    </div>
+    <div class="auto-links"><a href="https://atcoder.jp/contests/abc486/tasks/abc486_d" target="_blank" rel="noopener noreferrer">問題ページ</a><a href="https://atcoder.jp/contests/abc486/submissions/81172856" target="_blank" rel="noopener noreferrer">解答例</a></div>
+    <nav class="page-toc" aria-label="目次"><div class="page-toc-title">目次</div><ul><li><a href="#section-0469507120">考え方</a></li><li><a href="#section-1">入力例1での動作</a></li><li><a href="#section-4d0fb049a3">注意点</a></li></ul></nav>
+    <h2 id="section-0469507120">考え方</h2>
+<p>基本的な動的計画法の問題。</p>
+<p>DPテーブルとして、「いまレベル $j$ になっているための最小消費体力」をもつ。<br>
+もちろん最初は $1$ レベルのときは $0$ で、それ以外は不可能を意味する $\infty$ とする。</p>
+<p>ここから、モンスターに $1$ 体ずつ出会っていく。<br>
+$i$ 番目（0-indexed）のモンスターに出会ったときには、以下のようなことが起こる。</p>
+<ul>
+<li>レベルが $j&lt;L[i]$ の場合、何も起こらない
+</li>
+<li>レベル $L[i]\leq j \leq i+1$ の場合、モンスターを倒してもよい
+</li>
+<li>それ以上のレベルであることはない
+</li>
+</ul>
+<p>つまり、DPテーブルは、以下のように更新すればよい。</p>
+<ul>
+<li>レベル $L[i]\leq j \leq i+1$ について、後ろから以下をする
+<ul>
+<li>ここでモンスターを倒すと、レベル $j+1$ により少ない消費体力で到達できるか判定する
+</li>
+<li>できるなら、その情報をDPテーブルに反映する
+</li>
+</ul>
+</li>
+</ul>
+<p>ただし、最後の $1$ 体だけは消費体力の大きさに関わらず、倒せるなら倒したい。<br>
+よって、ループは $N-1$ 体目までで止める。<br>
+この時点で、DPテーブルの中身は昇順になっているはずである。<br>
+なぜなら、レベル $j+1$ になる手順で $j$ 体目を倒さないことで、より少ない消費でレベル $j$ になれるため。<br>
+よって、最後のモンスターを倒せるかは、完全に同じレベルになっているデータだけ見ればよい。</p>
+<p>そこに $\infty$ が入っているか、そもそもレベルが $N$ より高い場合には、$-1$ を出力する。<br>
+到達可能を意味するデータの場合には、そこに最後のモンスターでの消費体力を加えたものが答え。</p>
+<p>時間計算量は $O(N^2)$ である。<br>
+空間計算量は、上述の方法なら $O(N)$ だが、DPテーブルを二次元で持って $O(N^2)$ にしてもよい。<br>
+とはいえ、$6000\times 6000$ の二次元 <code>long long</code> テーブルを持つのは MLE が少し怖い。（実際には大丈夫だが）</p>
+<h2 id="section-1">入力例1での動作</h2>
+<p>入力を受け取る。</p>
+<pre><code>n: 5
+l: {1, 9, 2, 1, 3}
+p: {1000, 100, 10, 1, 10000}</code></pre>
+<p>レベル $j$ になるための最小消費体力を <code>dp[j]</code> とする。<br>
+最初はレベル $1$ のみ到達可能であり、消費体力は $0$ である。</p>
+<p>$1$ 体目はレベル $1$ なので倒すことができ、体力を $1000$ 消費してレベル $2$ になれる。<br>
+$2$ 体目はレベル $9$ なので倒せず、DPテーブルは変化しない。<br>
+$3$ 体目はレベル $2$ から倒せるため、レベル $3$ への最小消費体力は $1000+10=1010$ となる。</p>
+<p>$4$ 体目はレベル $1,2,3$ のいずれからでも倒せる。<br>
+それぞれレベル $2,3,4$ に消費体力 $1,1001,1011$ で到達できるため、DPテーブルを更新する。</p>
+<p>各モンスターを処理した後のDPテーブルは次の通りとなる（レベル $0$ のダミーは省略）。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-right" style="text-align: right;">処理済みの数</th>
+<th class="table-align-right" style="text-align: right;">$j=1$</th>
+<th class="table-align-right" style="text-align: right;">$j=2$</th>
+<th class="table-align-right" style="text-align: right;">$j=3$</th>
+<th class="table-align-right" style="text-align: right;">$j=4$</th>
+<th class="table-align-right" style="text-align: right;">$j=5$</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$0$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$1$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1000$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$2$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1000$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$3$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1000$</td>
+<td class="table-align-right" style="text-align: right;">$1010$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$4$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$1001$</td>
+<td class="table-align-right" style="text-align: right;">$1011$</td>
+<td class="table-align-right" style="text-align: right;">$\infty$</td>
+</tr>
+</tbody>
+</table></div>
+<p>最後のモンスターはレベル $3$ なので、<code>dp[3]</code> の値 $1001$ を使う。<br>
+最後のモンスターを倒すための消費体力 $10000$ を加えると、答えは $1001+10000=11001$ となる。</p>
+<h2 id="section-4d0fb049a3">注意点</h2>
+<p>$L$ の値は非常に大きいことがある。<br>
+特に最後のモンスターのレベルが非常に高かった場合に、DPテーブルの外を見ないように注意。</p>
+<p>消費体力の合計は <code>int</code> 型からはみ出る。<br>
+<code>long long</code> 型を用いること。</p>
+  </article>
+
+  <aside class="sidebar">
+    <section class="side-card">
+      <h2>タグ</h2>
+      <div class="tags">
+        <a class="tag" href="../tags/dynamic-programming.html">動的計画法</a>
+      </div>
+      <p class="tag-note">※ B問題以下レベルの内容は省略。</p>
+    </section>
+
+    <section class="side-card">
+      <h2>リンク</h2>
+      <ul class="side-links">
+        
+<li><a href="../index.html">トップ</a></li>
+<li class="side-nav-group">
+  <a href="../contests/index.html">問題解説</a>
+  <ul class="side-sub-links">
+    <li><a href="../contests/abc.html">ABC</a></li><li><a href="../contests/arc.html">ARC</a></li><li><a href="../contests/agc.html">AGC</a></li><li><a href="../contests/ahc.html">AHC</a></li><li><a href="../contests/typical90.html">典型90問</a></li><li><a href="../contests/educational.html">教育系コンテスト</a></li><li><a href="../contests/other-atcoder.html">その他AtCoder</a></li><li><a href="../contests/aoj.html">Aizu Online Judge</a></li><li><a href="../contests/project-euler-100.html">Project Euler</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-category.html">知識集（分野別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/categories/basic.html">基本</a></li><li><a href="../knowledge/categories/variables-and-data-structures.html">変数とデータ構造</a></li><li><a href="../knowledge/categories/data-search.html">データ探索系</a></li><li><a href="../knowledge/categories/optimization.html">高速化系</a></li><li><a href="../knowledge/categories/strings.html">文字列系</a></li><li><a href="../knowledge/categories/graph-theory.html">グラフ理論系</a></li><li><a href="../knowledge/categories/geometry.html">幾何学系</a></li><li><a href="../knowledge/categories/other-math.html">その他数学系</a></li><li><a href="../knowledge/categories/other.html">その他</a></li><li><a href="../knowledge/categories/typical-problems.html">典型問題集</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-level.html">知識集（難易度別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/levels/all-levels.html">難易度問わず</a></li><li><a href="../knowledge/levels/a.html">A問題相当</a></li><li><a href="../knowledge/levels/b.html">B問題相当</a></li><li><a href="../knowledge/levels/c.html">C問題相当</a></li><li><a href="../knowledge/levels/d.html">D問題相当</a></li><li><a href="../knowledge/levels/e.html">E問題相当</a></li><li><a href="../knowledge/levels/f.html">F問題相当</a></li><li><a href="../knowledge/levels/g-and-above.html">G問題以上相当</a></li><li><a href="../knowledge/levels/ahc.html">AHC用</a></li>
+  </ul>
+</li>
+
+      </ul>
+    </section>
+
+    <section class="side-card">
+      <h2>外部リンク</h2>
+      <ul class="side-links">
+        <li class="external-link-item"><a href="https://atcoder.jp/home" target="_blank" rel="noopener noreferrer">AtCoder</a></li><li class="external-link-item"><a href="https://kenkoooo.com/atcoder/" target="_blank" rel="noopener noreferrer">AtCoder Problems</a></li><li class="external-link-item"><a href="https://atcoder-novisteps.vercel.app/" target="_blank" rel="noopener noreferrer">AtCoder NoviSteps</a></li><li class="external-link-item"><a href="https://judge.u-aizu.ac.jp/onlinejudge/" target="_blank" rel="noopener noreferrer">Aizu Online Judge</a></li><li class="external-link-item"><a href="https://projecteuler.net/" target="_blank" rel="noopener noreferrer">Project Euler</a></li><li class="external-link-item"><a href="https://graph-editor.daikusutora3.workers.dev/" target="_blank" rel="noopener noreferrer">だいくすとら氏によるグラフ描画ツール</a></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>
