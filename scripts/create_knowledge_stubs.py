@@ -167,6 +167,7 @@ STUBS: list[KnowledgeStub] = [
     k("competitive-game", "対戦ゲーム", "D問題相当", "その他数学系", aliases=["二人零和有限確定完全情報ゲーム"], absorbs=["二人零和有限確定完全情報ゲーム、Nim、Grundy数"], related=["Nim", "動的計画法"]),
     k("backtrace", "バックトレース", "D問題相当", "データ探索系", aliases=["経路復元", "解の復元"], related=["動的計画法", "最短経路問題"]),
     k("knapsack-problem", "ナップサック問題", "D問題相当", "典型問題集", aliases=["knapsack", "0/1ナップサック"], related=["動的計画法"]),
+    k("traveling-salesman-problem", "巡回セールスマン問題", "D問題相当", "典型問題集", aliases=["TSP"], related=["順列全探索", "bitDP"]),
     k("interval-scheduling-problem", "区間スケジューリング問題", "C問題相当", "典型問題集", aliases=["interval scheduling"], related=["貪欲法", "ソート"]),
     k("shortest-path-problem", "最短経路問題", "D問題相当", "典型問題集", aliases=["迷路の最短経路", "shortest path"], related=["幅優先探索", "Dijkstra法", "Warshall-Floyd法"]),
     k("connected-components-count", "連結成分数", "C問題相当", "典型問題集", aliases=["連結成分の個数"], related=["幅優先探索", "深さ優先探索", "隣接リスト"]),
@@ -222,6 +223,7 @@ STUBS: list[KnowledgeStub] = [
     k("mo-algorithm", "Moアルゴリズム", "F問題相当", "高速化系"),
     k("meet-in-the-middle", "半分全列挙", "F問題相当", "データ探索系", aliases=["meet-in-the-middle"]),
     k("inversion-number", "転倒数", "F問題相当", "典型問題集", related=["Fenwick木", "座標圧縮", "分割統治法"]),
+    k("chinese-postman-problem", "郵便配達員問題", "F問題相当", "典型問題集", aliases=["CPP", "中国人郵便配達員問題"], related=["グラフ理論の基礎", "Warshall-Floyd法", "bitDP"]),
     k("mobius-function", "メビウス関数", "F問題相当", "その他数学系", absorbs=["メルテンス関数"]),
     k("sqrt-decomposition", "平方分割", "F問題相当", "高速化系", aliases=["sqrt decomposition"]),
 
