@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC487 D - Two stamps</title>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-title" href="../index.html">競技プログラミング 知識集積所</a>
+  </div>
+</header>
+
+<main class="page-layout">
+  <article class="markdown-body">
+    <div class="explanation-heading">
+      <h1>ABC487 D - Two stamps</h1>
+      <p class="explanation-title-ja">2つのスタンプ</p>
+    </div>
+    <div class="auto-links"><a href="https://atcoder.jp/contests/abc487/tasks/abc487_d" target="_blank" rel="noopener noreferrer">問題ページ</a><a href="https://atcoder.jp/contests/abc487/submissions/81339599" target="_blank" rel="noopener noreferrer">解答例</a></div>
+    <nav class="page-toc" aria-label="目次"><div class="page-toc-title">目次</div><ul><li><a href="#section-0469507120">考え方</a></li><li><a href="#section-1">入力例1での動作</a></li></ul></nav>
+    <h2 id="section-0469507120">考え方</h2>
+<p>$T$ の中で最も上にあるものは $S$ の最も上にあるもので用意するしかない。<br>
+これは、下も左右も同様。<br>
+よって、それぞれの条件を満たすような位置の選び方は少なくとも $1$ 回ずつ必要である。</p>
+<p>しかし、スタンプは $2$ 回しか押せない。<br>
+従って、以下の $2$ パターン以外は不可能である。</p>
+<ul>
+<li>1回目は $S$ と $T$ の右上を揃え、2回目は左下を揃える
+</li>
+<li>1回目は $S$ と $T$ の左上を揃え、2回目は右下を揃える
+</li>
+</ul>
+<p>$2$ 通りしかないのであれば、黒マスの位置を列挙して $T$ と完全一致するか素直に見ても十分間に合う。<br>
+この $2$ 通りが両方ダメなら $-1$ を出力すればよい。<br>
+両方よい場合、どっちかで得たデータをそのまま出力すればよい。<br>
+その場合実は $1$ 回で作れるデータで、同じ位置を $2$ 回選ぶ解のこともあるが、そのまま出してよい。<br>
+（操作回数を最小化する必要はないため）</p>
+<p>計算量は $O(N\log N+M\log M)$ である。</p>
+<h2 id="section-1">入力例1での動作</h2>
+<p>入力を受け取る。</p>
+<pre><code>n: 3
+m: 5
+s: {(2,1), (1,2), (2,3)}
+t: {(1,3), (2,2), (3,1), (2,4), (3,3)}</code></pre>
+<p>$S,T$ それぞれの上下左右の端の座標を求める。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-center" style="text-align: center;">集合</th>
+<th class="table-align-right" style="text-align: right;">上（行）</th>
+<th class="table-align-right" style="text-align: right;">下（行）</th>
+<th class="table-align-right" style="text-align: right;">左（列）</th>
+<th class="table-align-right" style="text-align: right;">右（列）</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-center" style="text-align: center;" scope="row">$S$</th>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$2$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+</tr>
+<tr>
+<th class="table-align-center" style="text-align: center;" scope="row">$T$</th>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$4$</td>
+</tr>
+</tbody>
+</table></div>
+<p>各端を揃えるための移動量は、行方向が上 $0$、下 $1$、列方向が左 $0$、右 $1$ である。<br>
+これらから、$2$ パターンの移動量が決まる。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-left" style="text-align: left;">パターン</th>
+<th class="table-align-center" style="text-align: center;">$1$ 回目</th>
+<th class="table-align-center" style="text-align: center;">$2$ 回目</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-left" style="text-align: left;" scope="row">右上・左下</th>
+<td class="table-align-center" style="text-align: center;">$(0,1)$</td>
+<td class="table-align-center" style="text-align: center;">$(1,0)$</td>
+</tr>
+<tr>
+<th class="table-align-left" style="text-align: left;" scope="row">左上・右下</th>
+<td class="table-align-center" style="text-align: center;">$(0,0)$</td>
+<td class="table-align-center" style="text-align: center;">$(1,1)$</td>
+</tr>
+</tbody>
+</table></div>
+<p>各操作で黒く塗るマスを列挙する。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-left" style="text-align: left;">パターン</th>
+<th class="table-align-left" style="text-align: left;">$1$ 回目</th>
+<th class="table-align-left" style="text-align: left;">$2$ 回目</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-left" style="text-align: left;" scope="row">右上・左下</th>
+<td class="table-align-left" style="text-align: left;">$(2,2),(1,3),(2,4)$</td>
+<td class="table-align-left" style="text-align: left;">$(3,1),(2,2),(3,3)$</td>
+</tr>
+<tr>
+<th class="table-align-left" style="text-align: left;" scope="row">左上・右下</th>
+<td class="table-align-left" style="text-align: left;">$(2,1),(1,2),(2,3)$</td>
+<td class="table-align-left" style="text-align: left;">$(3,2),(2,3),(3,4)$</td>
+</tr>
+</tbody>
+</table></div>
+<p>重複するマスをまとめ、最終的な黒マスの集合を $T$ と比較する。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-left" style="text-align: left;">パターン</th>
+<th class="table-align-left" style="text-align: left;">最終的な黒マス</th>
+<th class="table-align-center" style="text-align: center;">$T$ と一致するか</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-left" style="text-align: left;" scope="row">右上・左下</th>
+<td class="table-align-left" style="text-align: left;">$(1,3),(2,2),(2,4),(3,1),(3,3)$</td>
+<td class="table-align-center" style="text-align: center;">はい</td>
+</tr>
+<tr>
+<th class="table-align-left" style="text-align: left;" scope="row">左上・右下</th>
+<td class="table-align-left" style="text-align: left;">$(1,2),(2,1),(2,3),(3,2),(3,4)$</td>
+<td class="table-align-center" style="text-align: center;">いいえ</td>
+</tr>
+</tbody>
+</table></div>
+<p>したがって、答えは $2$ 回の操作で、移動量は $(0,1),(1,0)$ となる。</p>
+  </article>
+
+  <aside class="sidebar">
+    <section class="side-card">
+      <h2>タグ</h2>
+      <div class="tags">
+        <a class="tag" href="../tags/ad-hoc-thinking.html">考察問題</a>
+<a class="tag" href="../tags/constructive-problem.html">構築問題</a>
+      </div>
+      <p class="tag-note">※ B問題以下レベルの内容は省略。</p>
+    </section>
+
+    <section class="side-card">
+      <h2>リンク</h2>
+      <ul class="side-links">
+        
+<li><a href="../index.html">トップ</a></li>
+<li class="side-nav-group">
+  <a href="../contests/index.html">問題解説</a>
+  <ul class="side-sub-links">
+    <li><a href="../contests/abc.html">ABC</a></li><li><a href="../contests/arc.html">ARC</a></li><li><a href="../contests/agc.html">AGC</a></li><li><a href="../contests/ahc.html">AHC</a></li><li><a href="../contests/typical90.html">典型90問</a></li><li><a href="../contests/educational.html">教育系コンテスト</a></li><li><a href="../contests/other-atcoder.html">その他AtCoder</a></li><li><a href="../contests/aoj.html">Aizu Online Judge</a></li><li><a href="../contests/project-euler-100.html">Project Euler</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-category.html">知識集（分野別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/categories/basic.html">基本</a></li><li><a href="../knowledge/categories/variables-and-data-structures.html">変数とデータ構造</a></li><li><a href="../knowledge/categories/data-search.html">データ探索系</a></li><li><a href="../knowledge/categories/optimization.html">高速化系</a></li><li><a href="../knowledge/categories/strings.html">文字列系</a></li><li><a href="../knowledge/categories/graph-theory.html">グラフ理論系</a></li><li><a href="../knowledge/categories/geometry.html">幾何学系</a></li><li><a href="../knowledge/categories/other-math.html">その他数学系</a></li><li><a href="../knowledge/categories/other.html">その他</a></li><li><a href="../knowledge/categories/typical-problems.html">典型問題集</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-level.html">知識集（難易度別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/levels/all-levels.html">難易度問わず</a></li><li><a href="../knowledge/levels/a.html">A問題相当</a></li><li><a href="../knowledge/levels/b.html">B問題相当</a></li><li><a href="../knowledge/levels/c.html">C問題相当</a></li><li><a href="../knowledge/levels/d.html">D問題相当</a></li><li><a href="../knowledge/levels/e.html">E問題相当</a></li><li><a href="../knowledge/levels/f.html">F問題相当</a></li><li><a href="../knowledge/levels/g-and-above.html">G問題以上相当</a></li><li><a href="../knowledge/levels/ahc.html">AHC用</a></li>
+  </ul>
+</li>
+
+      </ul>
+    </section>
+
+    <section class="side-card">
+      <h2>外部リンク</h2>
+      <ul class="side-links">
+        <li class="external-link-item"><a href="https://atcoder.jp/home" target="_blank" rel="noopener noreferrer">AtCoder</a></li><li class="external-link-item"><a href="https://kenkoooo.com/atcoder/" target="_blank" rel="noopener noreferrer">AtCoder Problems</a></li><li class="external-link-item"><a href="https://atcoder-novisteps.vercel.app/" target="_blank" rel="noopener noreferrer">AtCoder NoviSteps</a></li><li class="external-link-item"><a href="https://judge.u-aizu.ac.jp/onlinejudge/" target="_blank" rel="noopener noreferrer">Aizu Online Judge</a></li><li class="external-link-item"><a href="https://projecteuler.net/" target="_blank" rel="noopener noreferrer">Project Euler</a></li><li class="external-link-item"><a href="https://graph-editor.daikusutora3.workers.dev/" target="_blank" rel="noopener noreferrer">だいくすとら氏によるグラフ描画ツール</a></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>
