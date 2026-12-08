@@ -236,6 +236,7 @@ STUBS: list[KnowledgeStub] = [
     k("bipartite-matching", "二部マッチング", "G問題以上相当", "グラフ理論系"),
     k("minimum-cost-flow", "最小費用流", "G問題以上相当", "グラフ理論系"),
     k("fps-convolution", "形式的冪級数", "G問題以上相当", "その他数学系", aliases=["FPS"], absorbs=["畳み込み", "convolution", "NTT"]),
+    k("fast-zeta-transform", "高速ゼータ変換", "G問題以上相当", "その他数学系", aliases=["Fast Zeta Transform"], absorbs=["高速メビウス変換"], related=["ビット演算", "累積和", "包除原理", "メビウス関数"]),
     k("wavelet-matrix", "Wavelet Matrix", "G問題以上相当", "変数とデータ構造"),
     k("suffix-array", "Suffix Array", "G問題以上相当", "文字列系"),
     k("binary-tree", "二分木", "G問題以上相当", "変数とデータ構造"),
