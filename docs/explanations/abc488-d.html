@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC488 D - Moving Rooms</title>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-title" href="../index.html">競技プログラミング 知識集積所</a>
+  </div>
+</header>
+
+<main class="page-layout">
+  <article class="markdown-body">
+    <div class="explanation-heading">
+      <h1>ABC488 D - Moving Rooms</h1>
+      <p class="explanation-title-ja">部屋の移動</p>
+    </div>
+    <div class="auto-links"><a href="https://atcoder.jp/contests/abc488/tasks/abc488_d" target="_blank" rel="noopener noreferrer">問題ページ</a><a href="https://atcoder.jp/contests/abc488/submissions/81479100" target="_blank" rel="noopener noreferrer">解答例</a></div>
+    <nav class="page-toc" aria-label="目次"><div class="page-toc-title">目次</div><ul><li><a href="#section-0469507120">考え方</a></li><li><a href="#section-1">入力例1での動作</a></li><li><a href="#section-4d0fb049a3">注意点</a></li></ul></nav>
+    <h2 id="section-0469507120">考え方</h2>
+<p>計算量を気にしないで解くとすれば、十分な回数移動のシミュレーションをすればよい。<br>
+移動規則を考えると、いずれ合流する人は、遅くとも $N-1$ 回移動した段階で合流している。<br>
+なぜなら、$N-1$ 回移動した段階では必ず全員周回路上に来ているからである。</p>
+<p>ということで、$N-1$ 回以上の移動シミュレーションをやれば、答えは出る。<br>
+しかし、素直にやると計算量が $O(N^2)$ 必要で、TLEとなる。</p>
+<p>そこで、ダブリング（E問題レベル）の基本アイデアを借りてくる。<br>
+（任意回数の移動を高速で行うところまでの実装は必要ないため、D問題レベルになっている）</p>
+<p>まず、各部屋から $1$ 回移動したときの行先を用意する。<br>
+「$1$ 回先の $1$ 回先」を見ると、各部屋から「$2$ 回移動した先」がわかる。<br>
+「$2$ 回先の $2$ 回先」を見ると、各部屋から「$4$ 回移動した先」がわかる。<br>
+「$4$ 回先の $4$ 回先」を見ると、各部屋から「$8$ 回移動した先」がわかる。</p>
+<p>これを $18$ 回繰り返すと、「$262144$ 回移動した先」がわかる。<br>
+$262144$ は $N-1$ より大きいので、この時点で合流していない人は永遠に合流しない。<br>
+よって、この状態で各々の部屋の人数を見て、同じ部屋にいる組数を数えればよい。</p>
+<p>$18$ 回を定数と見なせば計算量は $O(N)$ である。<br>
+$N$ の値を見て必要な回数だけに減らせば $O(N\log N)$ である。<br>
+式の見た目は後者が遅くなっているかのように見えてしまうが、実際は後者の方が高速。</p>
+<h2 id="section-1">入力例1での動作</h2>
+<p>入力を受け取る。<br>
+部屋と人の番号は <code>0-indexed</code> にする。</p>
+<pre><code>n: 6
+p: {3, 4, 3, 0, 1, 2}</code></pre>
+<p>各部屋から $1$ 回移動した先は、入力で受け取った配列の通りである。<br>
+例えば、部屋 $5$ から $1$ 回移動すると部屋 $2$ に着く。<br>
+さらに部屋 $2$ から $1$ 回移動すると部屋 $3$ に着く。<br>
+よって、部屋 $5$ から $2$ 回移動した先は部屋 $3$ である。</p>
+<p>同様に全ての部屋についてダブリングを行うと、移動先は次のようになる。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-right" style="text-align: right;">移動回数</th>
+<th class="table-align-right" style="text-align: right;">部屋 $0$</th>
+<th class="table-align-right" style="text-align: right;">部屋 $1$</th>
+<th class="table-align-right" style="text-align: right;">部屋 $2$</th>
+<th class="table-align-right" style="text-align: right;">部屋 $3$</th>
+<th class="table-align-right" style="text-align: right;">部屋 $4$</th>
+<th class="table-align-right" style="text-align: right;">部屋 $5$</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$1$</th>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$4$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$2$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$2$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$4$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$4$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$4$</td>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+</tr>
+</tbody>
+</table></div>
+<p>この例では $2$ 回移動した先の部屋から、さらに $2$ 回移動しても同じ部屋に戻る。<br>
+よって、以降のダブリングでも配列は変化せず、$262144$ 回移動した先も同じである。</p>
+<p>最終的な移動先を用いて、人の番号順にペア数を数える。<br>
+同じ部屋にいる人が既に $c$ 人いるなら、新たに $c$ 組のペアができる。<br>
+各部屋の人数を最初は $0$ 人とし、ペア数の累計を求める。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-right" style="text-align: right;">人の番号</th>
+<th class="table-align-right" style="text-align: right;">移動先</th>
+<th class="table-align-right" style="text-align: right;">集計前の人数</th>
+<th class="table-align-right" style="text-align: right;">新たなペア数</th>
+<th class="table-align-right" style="text-align: right;">累計</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$0$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$1$</th>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$2$</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$3$</th>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$4$</th>
+<td class="table-align-right" style="text-align: right;">$4$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$5$</th>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-right" style="text-align: right;">$2$</td>
+</tr>
+</tbody>
+</table></div>
+<p>したがって、答えは $2$ となる。</p>
+<h2 id="section-4d0fb049a3">注意点</h2>
+<p>答えは <code>int</code> 型からはみ出ることがある。<br>
+<code>long long</code> 型を用いること。</p>
+  </article>
+
+  <aside class="sidebar">
+    <section class="side-card">
+      <h2>タグ</h2>
+      <div class="tags">
+        <a class="tag" href="../tags/ad-hoc-thinking.html">考察問題</a>
+<a class="tag" href="../tags/doubling.html">ダブリング</a>
+      </div>
+      <p class="tag-note">※ B問題以下レベルの内容は省略。</p>
+    </section>
+
+    <section class="side-card">
+      <h2>リンク</h2>
+      <ul class="side-links">
+        
+<li><a href="../index.html">トップ</a></li>
+<li class="side-nav-group">
+  <a href="../contests/index.html">問題解説</a>
+  <ul class="side-sub-links">
+    <li><a href="../contests/abc.html">ABC</a></li><li><a href="../contests/arc.html">ARC</a></li><li><a href="../contests/agc.html">AGC</a></li><li><a href="../contests/ahc.html">AHC</a></li><li><a href="../contests/typical90.html">典型90問</a></li><li><a href="../contests/educational.html">教育系コンテスト</a></li><li><a href="../contests/other-atcoder.html">その他AtCoder</a></li><li><a href="../contests/aoj.html">Aizu Online Judge</a></li><li><a href="../contests/project-euler-100.html">Project Euler</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-category.html">知識集（分野別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/categories/basic.html">基本</a></li><li><a href="../knowledge/categories/variables-and-data-structures.html">変数とデータ構造</a></li><li><a href="../knowledge/categories/data-search.html">データ探索系</a></li><li><a href="../knowledge/categories/optimization.html">高速化系</a></li><li><a href="../knowledge/categories/strings.html">文字列系</a></li><li><a href="../knowledge/categories/graph-theory.html">グラフ理論系</a></li><li><a href="../knowledge/categories/geometry.html">幾何学系</a></li><li><a href="../knowledge/categories/other-math.html">その他数学系</a></li><li><a href="../knowledge/categories/other.html">その他</a></li><li><a href="../knowledge/categories/typical-problems.html">典型問題集</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-level.html">知識集（難易度別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/levels/all-levels.html">難易度問わず</a></li><li><a href="../knowledge/levels/a.html">A問題相当</a></li><li><a href="../knowledge/levels/b.html">B問題相当</a></li><li><a href="../knowledge/levels/c.html">C問題相当</a></li><li><a href="../knowledge/levels/d.html">D問題相当</a></li><li><a href="../knowledge/levels/e.html">E問題相当</a></li><li><a href="../knowledge/levels/f.html">F問題相当</a></li><li><a href="../knowledge/levels/g-and-above.html">G問題以上相当</a></li><li><a href="../knowledge/levels/ahc.html">AHC用</a></li>
+  </ul>
+</li>
+
+      </ul>
+    </section>
+
+    <section class="side-card">
+      <h2>外部リンク</h2>
+      <ul class="side-links">
+        <li class="external-link-item"><a href="https://atcoder.jp/home" target="_blank" rel="noopener noreferrer">AtCoder</a></li><li class="external-link-item"><a href="https://kenkoooo.com/atcoder/" target="_blank" rel="noopener noreferrer">AtCoder Problems</a></li><li class="external-link-item"><a href="https://atcoder-novisteps.vercel.app/" target="_blank" rel="noopener noreferrer">AtCoder NoviSteps</a></li><li class="external-link-item"><a href="https://judge.u-aizu.ac.jp/onlinejudge/" target="_blank" rel="noopener noreferrer">Aizu Online Judge</a></li><li class="external-link-item"><a href="https://projecteuler.net/" target="_blank" rel="noopener noreferrer">Project Euler</a></li><li class="external-link-item"><a href="https://graph-editor.daikusutora3.workers.dev/" target="_blank" rel="noopener noreferrer">だいくすとら氏によるグラフ描画ツール</a></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>
