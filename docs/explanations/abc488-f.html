@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC488 F - Visible Numbers</title>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-title" href="../index.html">競技プログラミング 知識集積所</a>
+  </div>
+</header>
+
+<main class="page-layout">
+  <article class="markdown-body">
+    <div class="explanation-heading">
+      <h1>ABC488 F - Visible Numbers</h1>
+      <p class="explanation-title-ja">見えている数</p>
+    </div>
+    <div class="auto-links"><a href="https://atcoder.jp/contests/abc488/tasks/abc488_f" target="_blank" rel="noopener noreferrer">問題ページ</a><a href="https://atcoder.jp/contests/abc488/submissions/81492229" target="_blank" rel="noopener noreferrer">解答例</a></div>
+    <nav class="page-toc" aria-label="目次"><div class="page-toc-title">目次</div><ul><li><a href="#section-0469507120">考え方</a></li><li><a href="#section-72986c8568">具体例での動作</a></li><li><a href="#section-4d0fb049a3">注意点</a></li></ul></nav>
+    <h2 id="section-0469507120">考え方</h2>
+<p>$1\leq i,j\leq 2N$ として、以下のように表記する。</p>
+<ul>
+<li>$i$ が少なくとも $1$ つ表になるとき $1$、そうでないとき $0$ とする確率変数を $X_i$ とする
+</li>
+<li>$X_i=1$ となる確率を $P_i$ とする
+</li>
+<li>$X_i=1$ かつ $X_j=1$ となる確率を $P_{i,j}$ とする
+</li>
+</ul>
+<p>表に出る数の種類数を $X=\sum_i X_i$ とする。<br>
+個数の $2$ 乗の期待値は以下のようになる。<br>
+$$<br>
+E[X^2] = E[(\sum_i X_i)^2] = \sum_i E[X_i^2] + 2\sum_{i&lt;j} E[X_iX_j]<br>
+$$<br>
+これは項数が非常に多いが、実は $(\sum_{i}P_i)^2$ とほとんどの項が一致している。<br>
+よって、大まかには以下の手順で解くことができる。</p>
+<ul>
+<li>$1$ から $2N$ まですべての数について、$P_i$ を求める
+</li>
+<li>その総和を $2$ 乗する
+</li>
+<li>高々 $3N$ 個の不一致項を補正する
+</li>
+</ul>
+<p>まず、$P_i$ を求める部分。<br>
+これは、以下のように場合分けをすればよい。</p>
+<ul>
+<li>その数が表裏両方に書かれているカードがあるなら $1$
+</li>
+<li>そうでない場合、その数が書かれた枚数を $k$ として、$1-2^{-k}$
+</li>
+</ul>
+<p>総和を取って $2$ 乗する部分は、普通にやればよい。</p>
+<p>最後に、不一致項の補正。<br>
+各パターンについて、一致しているか確認をしよう。</p>
+<p>まず、$\sum_{i} E[X_i^2]$ が $P_i^2$ になっている項。<br>
+正しくは $P_i$ であるので、$P_i-P_i^2$ を加える。<br>
+これが最大 $2N$ 項ある。<br>
+$P_i$ が $0$ と $1$ の場合はきちんと一致しているが、$P_i-P_i^2=0$ なので、除外せず処理してもかまわない。</p>
+<p>次に、$2\sum_{i&lt;j} E[X_iX_j]$ が $2P_iP_j$ になっている項のうち、$i,j$ が表裏になっていないもの。<br>
+これは、$P_{i,j}=P_iP_j$ であるから、一致している。</p>
+<p>最後に、$2\sum_{i&lt;j} E[X_iX_j]$ が $2P_iP_j$ になっている項のうち、$i,j$ が表裏になっているもの。<br>
+これは、両方が全て裏になることがあり得ない。<br>
+よって $P_{i,j} = P_i+P_j-1$ となるべきところ、$P_{i,j} = P_iP_j$ として計算してしまっている。<br>
+したがって、その差分である、$P_i+P_j-1-P_iP_j = -(1-P_i)(1-P_j)$ を $2$ 倍して加える。<br>
+これが最大 $N$ 項ある。</p>
+<p>以上の補正を全て正しく行えば、不一致分が修正されて正確な値になる。<br>
+計算量は $O(N\log N+N\log\mathrm{MOD})$ である。</p>
+<h2 id="section-72986c8568">具体例での動作</h2>
+<p>入力を受け取る。<br>
+説明では数の番号を入力のままとする。</p>
+<pre><code>n: 5
+a: {1, 1, 2, 2, 3}
+b: {1, 2, 3, 3, 4}</code></pre>
+<p>各数が書かれたカードの枚数と、表裏ともにその数が書かれたカードの有無を調べる。<br>
+そこから、それぞれの数が少なくとも $1$ つ表になる確率 $P_i$ を求める。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-right" style="text-align: right;">数 $i$</th>
+<th class="table-align-right" style="text-align: right;">枚数</th>
+<th class="table-align-center" style="text-align: center;">表裏ともに $i$ のカード</th>
+<th class="table-align-center" style="text-align: center;">$P_i$</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$1$</th>
+<td class="table-align-right" style="text-align: right;">$2$</td>
+<td class="table-align-center" style="text-align: center;">あり</td>
+<td class="table-align-center" style="text-align: center;">$1$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$2$</th>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-center" style="text-align: center;">なし</td>
+<td class="table-align-center" style="text-align: center;">$1-2^{-3}=\frac78$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$3$</th>
+<td class="table-align-right" style="text-align: right;">$3$</td>
+<td class="table-align-center" style="text-align: center;">なし</td>
+<td class="table-align-center" style="text-align: center;">$1-2^{-3}=\frac78$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$4$</th>
+<td class="table-align-right" style="text-align: right;">$1$</td>
+<td class="table-align-center" style="text-align: center;">なし</td>
+<td class="table-align-center" style="text-align: center;">$1-2^{-1}=\frac12$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$5\sim 10$（各数）</th>
+<td class="table-align-right" style="text-align: right;">$0$</td>
+<td class="table-align-center" style="text-align: center;">なし</td>
+<td class="table-align-center" style="text-align: center;">$0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>確率の総和は $1+\frac78+\frac78+\frac12=\frac{13}{4}$ である。<br>
+その $2$ 乗は $\frac{169}{16}$ となる。</p>
+<p>まず、同じ数同士の積に対して $P_i-P_i^2$ の補正を行う。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-right" style="text-align: right;">数 $i$</th>
+<th class="table-align-center" style="text-align: center;">補正量 $P_i-P_i^2$</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$1$</th>
+<td class="table-align-center" style="text-align: center;">$0$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$2$</th>
+<td class="table-align-center" style="text-align: center;">$\frac78-\frac{49}{64}=\frac7{64}$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$3$</th>
+<td class="table-align-center" style="text-align: center;">$\frac78-\frac{49}{64}=\frac7{64}$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$4$</th>
+<td class="table-align-center" style="text-align: center;">$\frac12-\frac14=\frac14$</td>
+</tr>
+<tr>
+<th class="table-align-right" style="text-align: right;" scope="row">$5\sim 10$（各数）</th>
+<td class="table-align-center" style="text-align: center;">$0$</td>
+</tr>
+</tbody>
+</table></div>
+<p>補正量の合計は $\frac{15}{32}$ となる。<br>
+よって、補正後の値は $\frac{169}{16}+\frac{15}{32}=\frac{353}{32}$ である。</p>
+<p>次に、異なる数が表裏になっている組を重複なく集める。<br>
+$(2,3)$ のカードは $2$ 枚あるが、補正は同じ組に対して $1$ 回だけ行う。<br>
+そのような組は $(1,2),(2,3),(3,4)$ の $3$ 組である。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-center" style="text-align: center;">組 $(i,j)$</th>
+<th class="table-align-center" style="text-align: center;">補正量 $-2(1-P_i)(1-P_j)$</th>
+</tr></thead>
+<tbody>
+<tr>
+<th class="table-align-center" style="text-align: center;" scope="row">$(1,2)$</th>
+<td class="table-align-center" style="text-align: center;">$-2\times 0\times\frac18=0$</td>
+</tr>
+<tr>
+<th class="table-align-center" style="text-align: center;" scope="row">$(2,3)$</th>
+<td class="table-align-center" style="text-align: center;">$-2\times\frac18\times\frac18=-\frac1{32}$</td>
+</tr>
+<tr>
+<th class="table-align-center" style="text-align: center;" scope="row">$(3,4)$</th>
+<td class="table-align-center" style="text-align: center;">$-2\times\frac18\times\frac12=-\frac18$</td>
+</tr>
+</tbody>
+</table></div>
+<p>例えば $(2,4)$ は同じカードの表裏にはなっていないので、補正は不要である。<br>
+補正量の合計は $-\frac5{32}$ となる。<br>
+よって、求める期待値は $\frac{353}{32}-\frac5{32}=\frac{87}{8}$ である。<br>
+これを mod $998244353$ の剰余類環で表すと、答えは $124780555$ となる。</p>
+<h2 id="section-4d0fb049a3">注意点</h2>
+<p>剰余類環で加減乗算を行う際は、都度 mod を取る。<br>
+除算には逆元を、累乗には繰り返し二乗法を用いる。<br>
+積の途中値は <code>int</code> 型からはみ出るので、<code>long long</code> 型を用いること。</p>
+  </article>
+
+  <aside class="sidebar">
+    <section class="side-card">
+      <h2>タグ</h2>
+      <div class="tags">
+        <a class="tag" href="../tags/ad-hoc-thinking.html">考察問題</a>
+<a class="tag" href="../tags/probability.html">確率</a>
+<a class="tag" href="../tags/expected-value.html">期待値</a>
+<a class="tag" href="../tags/complement.html">補集合</a>
+<a class="tag" href="../tags/inclusion-exclusion.html">包除原理</a>
+<a class="tag" href="../tags/modular-arithmetic.html">剰余類環</a>
+<a class="tag" href="../tags/binary-exponentiation.html">繰り返し二乗法</a>
+      </div>
+      <p class="tag-note">※ B問題以下レベルの内容は省略。</p>
+    </section>
+
+    <section class="side-card">
+      <h2>リンク</h2>
+      <ul class="side-links">
+        
+<li><a href="../index.html">トップ</a></li>
+<li class="side-nav-group">
+  <a href="../contests/index.html">問題解説</a>
+  <ul class="side-sub-links">
+    <li><a href="../contests/abc.html">ABC</a></li><li><a href="../contests/arc.html">ARC</a></li><li><a href="../contests/agc.html">AGC</a></li><li><a href="../contests/ahc.html">AHC</a></li><li><a href="../contests/typical90.html">典型90問</a></li><li><a href="../contests/educational.html">教育系コンテスト</a></li><li><a href="../contests/other-atcoder.html">その他AtCoder</a></li><li><a href="../contests/aoj.html">Aizu Online Judge</a></li><li><a href="../contests/project-euler-100.html">Project Euler</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-category.html">知識集（分野別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/categories/basic.html">基本</a></li><li><a href="../knowledge/categories/variables-and-data-structures.html">変数とデータ構造</a></li><li><a href="../knowledge/categories/data-search.html">データ探索系</a></li><li><a href="../knowledge/categories/optimization.html">高速化系</a></li><li><a href="../knowledge/categories/strings.html">文字列系</a></li><li><a href="../knowledge/categories/graph-theory.html">グラフ理論系</a></li><li><a href="../knowledge/categories/geometry.html">幾何学系</a></li><li><a href="../knowledge/categories/other-math.html">その他数学系</a></li><li><a href="../knowledge/categories/other.html">その他</a></li><li><a href="../knowledge/categories/typical-problems.html">典型問題集</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-level.html">知識集（難易度別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/levels/all-levels.html">難易度問わず</a></li><li><a href="../knowledge/levels/a.html">A問題相当</a></li><li><a href="../knowledge/levels/b.html">B問題相当</a></li><li><a href="../knowledge/levels/c.html">C問題相当</a></li><li><a href="../knowledge/levels/d.html">D問題相当</a></li><li><a href="../knowledge/levels/e.html">E問題相当</a></li><li><a href="../knowledge/levels/f.html">F問題相当</a></li><li><a href="../knowledge/levels/g-and-above.html">G問題以上相当</a></li><li><a href="../knowledge/levels/ahc.html">AHC用</a></li>
+  </ul>
+</li>
+
+      </ul>
+    </section>
+
+    <section class="side-card">
+      <h2>外部リンク</h2>
+      <ul class="side-links">
+        <li class="external-link-item"><a href="https://atcoder.jp/home" target="_blank" rel="noopener noreferrer">AtCoder</a></li><li class="external-link-item"><a href="https://kenkoooo.com/atcoder/" target="_blank" rel="noopener noreferrer">AtCoder Problems</a></li><li class="external-link-item"><a href="https://atcoder-novisteps.vercel.app/" target="_blank" rel="noopener noreferrer">AtCoder NoviSteps</a></li><li class="external-link-item"><a href="https://judge.u-aizu.ac.jp/onlinejudge/" target="_blank" rel="noopener noreferrer">Aizu Online Judge</a></li><li class="external-link-item"><a href="https://projecteuler.net/" target="_blank" rel="noopener noreferrer">Project Euler</a></li><li class="external-link-item"><a href="https://graph-editor.daikusutora3.workers.dev/" target="_blank" rel="noopener noreferrer">だいくすとら氏によるグラフ描画ツール</a></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>
