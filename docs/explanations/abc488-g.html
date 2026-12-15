@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC488 G - Simple Math ?</title>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-title" href="../index.html">競技プログラミング 知識集積所</a>
+  </div>
+</header>
+
+<main class="page-layout">
+  <article class="markdown-body">
+    <div class="explanation-heading">
+      <h1>ABC488 G - Simple Math ?</h1>
+      <p class="explanation-title-ja">ただの数学？</p>
+    </div>
+    <div class="auto-links"><a href="https://atcoder.jp/contests/abc488/tasks/abc488_g" target="_blank" rel="noopener noreferrer">問題ページ</a><a href="https://atcoder.jp/contests/abc488/submissions/81506794" target="_blank" rel="noopener noreferrer">解答例</a></div>
+    <nav class="page-toc" aria-label="目次"><div class="page-toc-title">目次</div><ul><li><a href="#section-0469507120">考え方</a></li><li><a href="#section-72986c8568">具体例での動作</a></li><li><a href="#section-4d0fb049a3">注意点</a></li></ul></nav>
+    <h2 id="section-0469507120">考え方</h2>
+<p>タイトル通り、ただの数学。<br>
+とはいえ、手計算では大変で、方針が分かった後にアルゴリズムの力は必要だが。</p>
+<p>分母が $N$ 以下の Farey数列（の $1$ より大きいところも作ったもの）を考える。<br>
+$\sqrt{A}$ がどこに入るか考えて、そのすぐ左（一致も含む）にある有理数を $r$ とする。<br>
+すると、Farey数列の性質から、$\sqrt{A}\times i$ と $r\times i$ の整数部分は $1\leq i\leq N$ 全てで一致する。</p>
+<p>よって、$\sum_{i=1}^N\lfloor \sqrt{A}\times i \rfloor=\sum_{i=1}^N\lfloor r\times i \rfloor$ としてよい。<br>
+あとは、$r$ を整数部分と小数部分に分けて、整数部分はfloor の外に出せばよい。<br>
+整数部分は単純な等差数列の総和、小数部分はただの <code>floor_sum</code>。<br>
+整数部分とわけずにACL の <code>floor_sum</code>に投げるとオーバーフローするので注意。</p>
+<p>最近接分数のアルゴリズムに何を使うかにもよるが、解答例では Stern-Brocot木を使う。<br>
+計算量は $1$ ケースあたり $O(\log N+\log A)$ である。</p>
+<h2 id="section-72986c8568">具体例での動作</h2>
+<p>入力を受け取る。</p>
+<pre><code>q: 1
+n: 5
+a: 6</code></pre>
+<p>分母が $5$ 以下の分数のうち、$\sqrt{6}$ 以下で最大のものを求める。<br>
+まず、$2^2&lt;6&lt;3^2$ なので、$\frac21$ と $\frac31$ の間にあることがわかる。</p>
+<p>Stern-Brocot木の考え方で、上下の境界の分子同士、分母同士を足した分数を調べる。<br>
+この分数と $\sqrt{6}$ との大小は、両辺の $2$ 乗を比較すればわかる。<br>
+同じ側の境界の更新が続くときは、まとめて進めることができる。</p>
+<div class="markdown-table-scroll"><table>
+<thead><tr>
+<th class="table-align-center" style="text-align: center;">下側の境界</th>
+<th class="table-align-center" style="text-align: center;">上側の境界</th>
+<th class="table-align-left" style="text-align: left;">絞り込み</th>
+</tr></thead>
+<tbody>
+<tr>
+<td class="table-align-center" style="text-align: center;">$\frac21$</td>
+<td class="table-align-center" style="text-align: center;">$\frac31$</td>
+<td class="table-align-left" style="text-align: left;">初めの範囲</td>
+</tr>
+<tr>
+<td class="table-align-center" style="text-align: center;">$\frac21$</td>
+<td class="table-align-center" style="text-align: center;">$\frac52$</td>
+<td class="table-align-left" style="text-align: left;">$5^2&gt;6\times 2^2$</td>
+</tr>
+<tr>
+<td class="table-align-center" style="text-align: center;">$\frac{12}{5}$</td>
+<td class="table-align-center" style="text-align: center;">$\frac52$</td>
+<td class="table-align-left" style="text-align: left;">下側を $\frac73,\frac{12}{5}$ と進める</td>
+</tr>
+</tbody>
+</table></div>
+<p>最後の範囲では $12^2&lt;6\times 5^2$ である。<br>
+次に調べる分数は $\frac{17}{7}$ だが、分母が $5$ を超えている。<br>
+よって、下側の最近接分数は $r=\frac{12}{5}$ となる。</p>
+<p>整数部分と小数部分に分けると、$r=2+\frac25$ である。<br>
+整数部分から得られる和は $2\times\frac{5\times6}{2}=30$ である。</p>
+<p>小数部分から得られる和は、以下の通り。<br>
+$$<br>
+\sum_{i=1}^{5}\left\lfloor\frac{2i}{5}\right\rfloor<br>
+=\sum_{i=0}^{4}\left\lfloor\frac{2i+2}{5}\right\rfloor<br>
+$$</p>
+<p>これはAtCoder Libraryを用いて <code>floor_sum(5,5,2,2)</code> で求められる。<br>
+各項は順に $0,0,1,1,2$ であり、和は $4$ となる。</p>
+<p>整数部分と小数部分から得られた和を合わせ、答えは $30+4=34$ となる。</p>
+<h2 id="section-4d0fb049a3">注意点</h2>
+<p>最近接分数の分子や $N(N+1)/2$ は <code>int</code> 型からはみ出るので、<code>long long</code> 型を用いること。<br>
+平方根との大小比較に使う分子の $2$ 乗は <code>long long</code> 型からもはみ出るので、<code>__int128</code> 型を用いること。<br>
+整数部分の総和を計算するときは、$N(N+1)/2$ の段階で mod を取ってから整数部分を掛けること。</p>
+  </article>
+
+  <aside class="sidebar">
+    <section class="side-card">
+      <h2>タグ</h2>
+      <div class="tags">
+        <a class="tag" href="../tags/ad-hoc-thinking.html">考察問題</a>
+<a class="tag" href="../tags/farey-sequence.html">Farey数列</a>
+<a class="tag" href="../tags/floor-sum.html">floor sum</a>
+<a class="tag" href="../tags/modular-arithmetic.html">剰余類環</a>
+      </div>
+      <p class="tag-note">※ B問題以下レベルの内容は省略。</p>
+    </section>
+
+    <section class="side-card">
+      <h2>リンク</h2>
+      <ul class="side-links">
+        
+<li><a href="../index.html">トップ</a></li>
+<li class="side-nav-group">
+  <a href="../contests/index.html">問題解説</a>
+  <ul class="side-sub-links">
+    <li><a href="../contests/abc.html">ABC</a></li><li><a href="../contests/arc.html">ARC</a></li><li><a href="../contests/agc.html">AGC</a></li><li><a href="../contests/ahc.html">AHC</a></li><li><a href="../contests/typical90.html">典型90問</a></li><li><a href="../contests/educational.html">教育系コンテスト</a></li><li><a href="../contests/other-atcoder.html">その他AtCoder</a></li><li><a href="../contests/aoj.html">Aizu Online Judge</a></li><li><a href="../contests/project-euler-100.html">Project Euler</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-category.html">知識集（分野別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/categories/basic.html">基本</a></li><li><a href="../knowledge/categories/variables-and-data-structures.html">変数とデータ構造</a></li><li><a href="../knowledge/categories/data-search.html">データ探索系</a></li><li><a href="../knowledge/categories/optimization.html">高速化系</a></li><li><a href="../knowledge/categories/strings.html">文字列系</a></li><li><a href="../knowledge/categories/graph-theory.html">グラフ理論系</a></li><li><a href="../knowledge/categories/geometry.html">幾何学系</a></li><li><a href="../knowledge/categories/other-math.html">その他数学系</a></li><li><a href="../knowledge/categories/other.html">その他</a></li><li><a href="../knowledge/categories/typical-problems.html">典型問題集</a></li>
+  </ul>
+</li>
+<li class="side-nav-group">
+  <a href="../knowledge/by-level.html">知識集（難易度別）</a>
+  <ul class="side-sub-links">
+    <li><a href="../knowledge/levels/all-levels.html">難易度問わず</a></li><li><a href="../knowledge/levels/a.html">A問題相当</a></li><li><a href="../knowledge/levels/b.html">B問題相当</a></li><li><a href="../knowledge/levels/c.html">C問題相当</a></li><li><a href="../knowledge/levels/d.html">D問題相当</a></li><li><a href="../knowledge/levels/e.html">E問題相当</a></li><li><a href="../knowledge/levels/f.html">F問題相当</a></li><li><a href="../knowledge/levels/g-and-above.html">G問題以上相当</a></li><li><a href="../knowledge/levels/ahc.html">AHC用</a></li>
+  </ul>
+</li>
+
+      </ul>
+    </section>
+
+    <section class="side-card">
+      <h2>外部リンク</h2>
+      <ul class="side-links">
+        <li class="external-link-item"><a href="https://atcoder.jp/home" target="_blank" rel="noopener noreferrer">AtCoder</a></li><li class="external-link-item"><a href="https://kenkoooo.com/atcoder/" target="_blank" rel="noopener noreferrer">AtCoder Problems</a></li><li class="external-link-item"><a href="https://atcoder-novisteps.vercel.app/" target="_blank" rel="noopener noreferrer">AtCoder NoviSteps</a></li><li class="external-link-item"><a href="https://judge.u-aizu.ac.jp/onlinejudge/" target="_blank" rel="noopener noreferrer">Aizu Online Judge</a></li><li class="external-link-item"><a href="https://projecteuler.net/" target="_blank" rel="noopener noreferrer">Project Euler</a></li><li class="external-link-item"><a href="https://graph-editor.daikusutora3.workers.dev/" target="_blank" rel="noopener noreferrer">だいくすとら氏によるグラフ描画ツール</a></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>
